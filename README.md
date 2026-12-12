@@ -188,6 +188,10 @@ The full list, with what each command does, is under the **Commands** button on 
 
 <p align="center"><img src="docs/images/commands.png" alt="The Commands panel on the Research Desk" width="55%"></p> Outside those commands you can simply talk to Claude: "add this as a concept", "record this as the new version of the idea", "what supports claim K2?".
 
+## A Zotero-only edition
+
+[`muqierpapers/`](muqierpapers) is a separate, smaller extension for people who only want Claude to search and read their own Zotero library: read only, offline, no research map and no Research Desk, and about a quarter of the context cost. It finds your Zotero folder by itself. See its [README](muqierpapers/README.md).
+
 ## Where your data lives
 
 Everything about a project lives in its own folder, readable without the tool:

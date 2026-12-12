@@ -1,0 +1,42 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1101 >>
+stream
+BT /F1 10 Tf 72 720 Td (1 Introduction) Tj ET
+BT /F1 10 Tf 72 700 Td (Maintenance teams increasingly rely on knowledge graphs to connect operational data with engineering knowledge.) Tj ET
+BT /F1 10 Tf 72 684 Td (This paper studies how such graphs support fault diagnosis and decision making in industrial settings.) Tj ET
+BT /F1 10 Tf 72 640 Td (2 Method) Tj ET
+BT /F1 10 Tf 72 620 Td (We built a knowledge graph from maintenance logs and evaluated diagnosis accuracy on 120 historical cases.) Tj ET
+BT /F1 10 Tf 72 604 Td (Each case was reviewed by two engineers before it was added to the graph as validated knowledge.) Tj ET
+BT /F1 10 Tf 72 560 Td (3 Results) Tj ET
+BT /F1 10 Tf 72 540 Td (Diagnosis accuracy improved from 61 percent to 78 percent when the graph was used by operators.) Tj ET
+BT /F1 10 Tf 72 524 Td (The improvement was largest for rare faults that appear fewer than five times a year in the logs.) Tj ET
+BT /F1 10 Tf 72 480 Td (4 Discussion) Tj ET
+BT /F1 10 Tf 72 460 Td (Validated knowledge should be curated before reuse, and review effort is the main cost we observed.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001393 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1463
+%%EOF
