@@ -59,6 +59,10 @@ Claude will say so, and where it looked. In Zotero open Settings, Advanced, File
 - **A PDF in cloud storage that is not on this computer.** Open it once in Zotero so it downloads, then ask again.
 - **Scanned PDFs without text.** There is no text to read; use the abstract and your own notes.
 
+## Turning it off
+
+Claude only uses it when you ask about your own papers, library, reading or citations. To stop it altogether, use the on/off switch for the extension: for one conversation, in the chat's tools menu, or for everything, in Settings, then Extensions. Switching it back on takes a couple of seconds; nothing is uninstalled or forgotten.
+
 ## Where things are kept
 
 Parsed papers and the short handles (`P12`) live in a cache folder on your computer (`~/Library/Caches/muqierpapers` on macOS). Deleting it is harmless; it is rebuilt as needed.

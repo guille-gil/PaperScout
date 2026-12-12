@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "muqierpapers",
   "display_name": "MuqierPapers",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "icon": "icon.png",
   "description": "Search and read your own Zotero library from Claude, cheaply. Read only, nothing leaves your computer.",
   "long_description": "Finds your Zotero library by itself, then gives Claude four small tools: search your library (one line per paper), see abstracts, notes and your own highlights, read a paper's PDF whole, in order, or by section or matching passages, and write a .bib file with your own citation keys. Everything is read from disk and cached, so repeated questions cost almost nothing. It never connects to the internet and never changes your Zotero library.",

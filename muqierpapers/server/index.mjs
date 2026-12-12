@@ -13,7 +13,7 @@ import { findZotero, toolLibrary, zoteroResolve, zotBibData, zotAnnotations, zot
 import { Ledger } from "./ledger.mjs";
 import { loadDoc, outline, readSections, readWhole, findPassages } from "./reader.mjs";
 
-const VERSION = "0.1.2";
+const VERSION = "0.1.3";
 
 // ---------- configuration ----------
 const env = (k) => (process.env[k] && !process.env[k].includes("${") ? process.env[k].trim() : "");
@@ -144,7 +144,7 @@ async function toolBibtex(a) {
 // ---------- tool definitions ----------
 const S = (props, required = []) => ({ type: "object", properties: props, required, additionalProperties: false });
 export const TOOLS = [
-  { name: "search", description: "Search your Zotero library (read only, nothing leaves this computer). One line per paper with a handle (P12); papers already shown collapse to a stub. Words are matched in title, authors, year, venue, tags and abstract; fulltext=true also searches the text of your PDFs. Narrow with collection (includes subcollections), tag, year (2019 or 2019-2023) or has_pdf. collections=true lists the collection tree. With no query: most recently added.",
+  { name: "search", description: "Use only when the user asks about their own papers, reading, citations or Zotero library; never for general questions. Search your Zotero library (read only, nothing leaves this computer). One line per paper with a handle (P12); papers already shown collapse to a stub. Words are matched in title, authors, year, venue, tags and abstract; fulltext=true also searches the text of your PDFs. Narrow with collection (includes subcollections), tag, year (2019 or 2019-2023) or has_pdf. collections=true lists the collection tree. With no query: most recently added.",
     inputSchema: S({ query: { type: "string" }, collection: { type: "string" }, tag: { type: "string" }, year: { type: "string" }, has_pdf: { type: "boolean" }, fulltext: { type: "boolean" }, collections: { type: "boolean" }, sort: { type: "string", enum: ["added", "year", "title"] }, limit: { type: "integer" } }) },
   { name: "paper", description: "Details for up to 30 papers in one call (handles like P12, or zot:KEY). detail: abstract (default), meta (authors, venue, collections, tags), notes (your Zotero notes) or annotations (your highlights and comments on the PDF).",
     inputSchema: S({ ids: { type: "array", items: { type: "string" } }, detail: { type: "string", enum: ["abstract", "meta", "notes", "annotations"] } }, ["ids"]) },
@@ -155,7 +155,7 @@ export const TOOLS = [
 ];
 for (const t of TOOLS) t.annotations = t.name === "bibtex" ? { readOnlyHint: false } : { readOnlyHint: true };
 const HANDLERS = { search: toolSearch, paper: toolPaper, read: toolRead, bibtex: toolBibtex };
-const INSTRUCTIONS = "Reads the user's Zotero library only. search (one line per paper, no abstracts) -> paper abstract for the few that matter -> read. To understand a paper properly (its theory, its argument, how its concepts are defined and used), read it (read reads the whole paper by default), in order, and do not summarise from the abstract; read papers one at a time and note what matters before opening the next. To look something up, use query or sections instead. Equations and figures are not in the text; say so when an argument depends on one. Refer to papers by handle (P12). Nothing is fetched from the internet; say so if a paper is not in Zotero.";
+const INSTRUCTIONS = "Reads the user's Zotero library only. Use these tools only when the user asks about their own papers, Zotero library, reading or citations; for general questions answer normally and do not search the library. search (one line per paper, no abstracts) -> paper abstract for the few that matter -> read. To understand a paper properly (its theory, its argument, how its concepts are defined and used), read it (read reads the whole paper by default), in order, and do not summarise from the abstract; read papers one at a time and note what matters before opening the next. To look something up, use query or sections instead. Equations and figures are not in the text; say so when an argument depends on one. Refer to papers by handle (P12). Nothing is fetched from the internet; say so if a paper is not in Zotero.";
 
 export async function callTool(name, args) {
   const h = HANDLERS[name];
