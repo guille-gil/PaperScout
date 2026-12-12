@@ -121,3 +121,48 @@ test("it speaks MCP over stdio the way Claude Desktop will use it", async () => 
     assert.equal(e.result.isError, true);
   } finally { child.kill(); }
 });
+
+test("read whole=true: the entire paper in order, headings kept, reference list left out", async () => {
+  const w = await callTool("read", { id: "P1", whole: true });
+  assert.match(w, /whole paper, 4 sections/);
+  assert.match(w, /reference list left out/);
+  const order = ["Maintenance teams increasingly", "We built a knowledge graph", "improved from 61 percent", "Validated knowledge should be curated"].map((x) => w.indexOf(x));
+  assert.ok(order.every((x) => x > 0) && order.every((x, i) => i === 0 || x > order[i - 1]), "every section, in order");
+  assert.match(w, /## §3 3 Results/);
+  assert.doesNotMatch(w, /Kulkarni A\. Leveraging/);
+  assert.match(w, /\[End of the paper\.\]/);
+  assert.match(await callTool("read", { id: "P1", whole: true, references: true }), /Kulkarni A\. Leveraging/);
+});
+
+test("read whole=true: a long paper comes in parts that join up exactly", async () => {
+  const one = await callTool("read", { id: "P1", whole: true, max_tokens: 30000 });
+  const body = (t) => t.replace(/^[^\n]*\n\n/, "").replace(/\n\n\[(?:Part \d+ ends here\.[^\]]*|End of the paper\.)\]$/, "");
+  let joined = "", offset = 0, parts = 0, guard = 0;
+  while (guard++ < 50) {
+    const t = await callTool("read", { id: "P1", whole: true, max_tokens: 2000, offset });
+    joined += (joined ? "" : "") + body(t); parts++;
+    const m = t.match(/offset=(\d+)\)/); if (!m) break; offset = Number(m[1]);
+    joined += "";
+  }
+  assert.ok(parts >= 1);
+  assert.equal(joined.replace(/\s+/g, " ").trim(), body(one).replace(/\s+/g, " ").trim());
+});
+
+test("a genuinely long paper is split into several parts at paragraph breaks, with nothing lost or repeated", async () => {
+  const { readWhole } = await import("../server/reader.mjs");
+  const para = (n) => `Paragraph ${n}. ` + "The theory holds that concepts are defined by their relations to other concepts. ".repeat(12);
+  const doc = { title: "A long theory paper", sections: [1, 2, 3, 4, 5, 6].map((i) => ({ level: 1, title: `${i} Section ${i}`, text: [1, 2, 3, 4, 5, 6].map((j) => para(i * 10 + j)).join("\n\n") })).concat([{ level: 1, title: "7 References", text: "Ref one.\n\nRef two." }]) };
+  const full = readWhole(doc, { max_tokens: 30000 });
+  const strip = (t) => t.replace(/^[^\n]*\n\n/, "").replace(/\n\n\[(?:Part \d+ ends here\.[^\]]*|End of the paper\.)\]$/, "");
+  let joined = [], offset = 0, parts = 0;
+  for (let g = 0; g < 50; g++) {
+    const t = readWhole(doc, { max_tokens: 2000, offset }); parts++;
+    joined.push(strip(t));
+    assert.match(t, /Part \d+ of about \d+/);
+    const m = t.match(/offset=(\d+)\)/); if (!m) break; offset = Number(m[1]);
+  }
+  assert.ok(parts >= 3, `${parts} parts`);
+  assert.equal(joined.join("\n\n").replace(/\s+/g, " ").trim(), strip(full).replace(/\s+/g, " ").trim());
+  for (let n = 11; n <= 66; n += 1) if ((n % 10) >= 1 && (n % 10) <= 6) assert.equal(full.split(`Paragraph ${n}.`).length - 1, 1, `paragraph ${n} once`);
+  assert.doesNotMatch(full, /Ref one/);
+});

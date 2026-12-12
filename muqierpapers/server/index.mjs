@@ -11,9 +11,9 @@ import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { findZotero, toolLibrary, zoteroResolve, zotBibData, zotAnnotations, zotKeysFor, setRenderer } from "./zotero.mjs";
 import { Ledger } from "./ledger.mjs";
-import { loadDoc, outline, readSections, findPassages } from "./reader.mjs";
+import { loadDoc, outline, readSections, readWhole, findPassages } from "./reader.mjs";
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 
 // ---------- configuration ----------
 const env = (k) => (process.env[k] && !process.env[k].includes("${") ? process.env[k].trim() : "");
@@ -115,6 +115,7 @@ async function toolRead(a) {
   if (!src) throw new Error(z.path ? `Zotero lists a file for this item, but it is not on this computer (${z.path}). If it lives in cloud storage, open it once in Zotero so it downloads, then ask again. For now use paper with detail=abstract.` : `This Zotero item has no PDF or text attached. Use paper with detail=abstract.`);
   const doc = await loadDoc(src, CFG.cacheDir);
   const h = handleOf(a.id);
+  if (a.whole) return readWhole(doc, a, (secs) => h && LEDGER.markRead(h, secs));
   if (a.query) return findPassages(doc, a);
   if ((Array.isArray(a.sections) && a.sections.length) || (a.sections && !Array.isArray(a.sections))) return readSections(doc, a, (secs) => h && LEDGER.markRead(h, secs));
   return outline(doc);
@@ -146,14 +147,14 @@ export const TOOLS = [
     inputSchema: S({ query: { type: "string" }, collection: { type: "string" }, tag: { type: "string" }, year: { type: "string" }, has_pdf: { type: "boolean" }, fulltext: { type: "boolean" }, collections: { type: "boolean" }, sort: { type: "string", enum: ["added", "year", "title"] }, limit: { type: "integer" } }) },
   { name: "paper", description: "Details for up to 30 papers in one call (handles like P12, or zot:KEY). detail: abstract (default), meta (authors, venue, collections, tags), notes (your Zotero notes) or annotations (your highlights and comments on the PDF).",
     inputSchema: S({ ids: { type: "array", items: { type: "string" } }, detail: { type: "string", enum: ["abstract", "meta", "notes", "annotations"] } }, ["ids"]) },
-  { name: "read", description: "Read a paper from its PDF in your Zotero library, cheaply. With only id: the section map with sizes. sections: read those (\"§3\", \"4-6\", \"methods\"). query: the best-matching passages (tables come back as rows). Parsed once and cached.",
-    inputSchema: S({ id: { type: "string" }, sections: { type: "array", items: { type: "string" } }, query: { type: "string" }, max_tokens: { type: "integer" }, offset: { type: "integer" }, max_hits: { type: "integer" } }, ["id"]) },
+  { name: "read", description: "Read a paper from its PDF in your Zotero library. whole=true reads the entire paper in order, as continuous text with its section headings (reference list left out unless references=true); a long paper comes in parts, continue with offset. Use it for close reading and for building arguments from a paper's theory. Cheaper ways in: with only id, the section map with sizes; sections: those sections (\"\u00a73\", \"4-6\", \"methods\"); query: the best-matching passages (tables come back as rows). Parsed once and cached.",
+    inputSchema: S({ id: { type: "string" }, whole: { type: "boolean" }, references: { type: "boolean" }, sections: { type: "array", items: { type: "string" } }, query: { type: "string" }, max_tokens: { type: "integer" }, offset: { type: "integer" }, max_hits: { type: "integer" } }, ["id"]) },
   { name: "bibtex", description: "Write a .bib file from papers in your library, using your own citation keys (Better BibTeX) where you have them. Give ids, or a collection, tag or query. Writes to path (default ~/Downloads/muqierpapers.bib); never paste BibTeX into the chat.",
     inputSchema: S({ ids: { type: "array", items: { type: "string" } }, collection: { type: "string" }, tag: { type: "string" }, query: { type: "string" }, path: { type: "string" }, limit: { type: "integer" } }) },
 ];
 for (const t of TOOLS) t.annotations = t.name === "bibtex" ? { readOnlyHint: false } : { readOnlyHint: true };
 const HANDLERS = { search: toolSearch, paper: toolPaper, read: toolRead, bibtex: toolBibtex };
-const INSTRUCTIONS = "Reads the user's Zotero library only. search (one line per paper, no abstracts) -> paper abstract for the few that matter -> read: section map, then only the sections or passages needed. Refer to papers by handle (P12). Nothing is fetched from the internet; say so if a paper is not in Zotero.";
+const INSTRUCTIONS = "Reads the user's Zotero library only. search (one line per paper, no abstracts) -> paper abstract for the few that matter -> read. To understand a paper properly (its theory, its argument, how its concepts are defined and used), read it whole (whole=true) and in order, and do not summarise from the abstract; to look something up, use the section map, then only the sections or passages needed. Equations and figures are not in the text; say so when an argument depends on one. Refer to papers by handle (P12). Nothing is fetched from the internet; say so if a paper is not in Zotero.";
 
 export async function callTool(name, args) {
   const h = HANDLERS[name];

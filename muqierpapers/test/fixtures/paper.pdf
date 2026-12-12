@@ -9,7 +9,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
 endobj
 4 0 obj
-<< /Length 1101 >>
+<< /Length 1358 >>
 stream
 BT /F1 10 Tf 72 720 Td (1 Introduction) Tj ET
 BT /F1 10 Tf 72 700 Td (Maintenance teams increasingly rely on knowledge graphs to connect operational data with engineering knowledge.) Tj ET
@@ -22,6 +22,9 @@ BT /F1 10 Tf 72 540 Td (Diagnosis accuracy improved from 61 percent to 78 percen
 BT /F1 10 Tf 72 524 Td (The improvement was largest for rare faults that appear fewer than five times a year in the logs.) Tj ET
 BT /F1 10 Tf 72 480 Td (4 Discussion) Tj ET
 BT /F1 10 Tf 72 460 Td (Validated knowledge should be curated before reuse, and review effort is the main cost we observed.) Tj ET
+BT /F1 10 Tf 72 420 Td (5 References) Tj ET
+BT /F1 10 Tf 72 400 Td (Kulkarni A. Leveraging active learning for failure mode acquisition. Sensors 2023.) Tj ET
+BT /F1 10 Tf 72 384 Td (Turner C. Intelligent decision support for maintenance. IJCIM 2019.) Tj ET
 endstream
 endobj
 5 0 obj
@@ -34,9 +37,9 @@ xref
 0000000058 00000 n 
 0000000115 00000 n 
 0000000241 00000 n 
-0000001393 00000 n 
+0000001650 00000 n 
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-1463
+1720
 %%EOF

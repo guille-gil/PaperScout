@@ -259,3 +259,22 @@ export function findPassages(doc, a) {
   return [`${scored.length} matching passages for "${q}", top ${Math.min(k, scored.length)}:`,
     ...scored.slice(0, k).map((p, i) => `[${i + 1}] §${p.si + 1} ${clip(doc.sections[p.si].title, 60)}${p.table ? " (table)" : ""}\n${p.table ? p.text.slice(0, 2000) : clip(p.text, 1000)}`)].join("\n\n");
 }
+
+// The whole paper, in order, for reading closely rather than skimming. The reference list is left out unless asked for
+// (it is long and she can read it as its own section), and a long paper comes in parts that join up exactly: each part
+// ends at a paragraph break and says where the next begins.
+const REFS = /^(?:\d+\s+)?(references|bibliography|works cited|literature cited)\b/i;
+export function readWhole(doc, a, onRead) {
+  const keep = doc.sections.map((s, i) => ({ s, i })).filter(({ s }) => a.references || !REFS.test(s.title));
+  const full = keep.map(({ s, i }) => `${"#".repeat(Math.min(4, Math.max(1, s.level)) + 1)} \u00a7${i + 1} ${s.title}\n${s.text}`).join("\n\n");
+  const max = Math.max(2000, Math.min(Number(a.max_tokens) || 12000, 30000)) * 4;
+  const offset = Math.max(0, Number(a.offset) || 0);
+  let end = Math.min(full.length, offset + max);
+  if (end < full.length) { const cut = full.lastIndexOf("\n\n", end); if (cut > offset + max * 0.5) end = cut; }
+  const parts = Math.max(1, Math.ceil(full.length / max)), part = Math.min(parts, Math.floor(offset / max) + 1);
+  const skipped = doc.sections.length - keep.length;
+  const head = `${doc.title ? clip(oneLine(doc.title), 150) + " \u2014 " : ""}whole paper, ${keep.length} sections, ~${tok(full.length)} tokens${skipped ? " (reference list left out; read it with sections=[\"references\"] or references=true)" : ""}. Part ${part} of about ${parts}.`;
+  if (onRead && offset === 0) onRead(keep.map(({ i }) => `\u00a7${i + 1}`));
+  const more = end < full.length ? `\n\n[Part ${part} ends here. Continue with read(whole=true, offset=${end}).]` : "\n\n[End of the paper.]";
+  return `${head}\n\n${full.slice(offset, end)}${more}`;
+}

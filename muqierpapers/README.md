@@ -13,10 +13,25 @@ A small version of Paper Scout that does one thing: it lets Claude search and re
 | --- | --- |
 | `search` | Search your library by words, collection (with subcollections), tag, year, or whether it has a PDF. `fulltext=true` also searches the text of your PDFs using Zotero's own index. `collections=true` shows your collection tree and which library folder was found. |
 | `paper` | Abstract, details, your Zotero notes, or **your own highlights and comments** on the PDF, for up to 30 papers at once. |
-| `read` | A paper's section map, then only the sections you need, or the passages that best match a question. Tables come back as rows. |
+| `read` | **The whole paper, in order**, with its section headings, for close reading (`whole=true`; a long paper comes in parts that join up exactly, and the reference list is left out unless asked for). Or, to look something up cheaply: the section map, single sections, or the passages that best match a question. Tables come back as rows. |
 | `bibtex` | Writes a `.bib` file from papers, a collection or a tag, using your own Better BibTeX keys where you have them. |
 
 You can simply talk to Claude: "what do I have on active learning?", "what did I highlight in the Kang paper?", "read the methods of P3", "make a .bib of my Maintenance collection".
+
+## How to use it
+
+There is nothing to learn: once it is installed, just talk to Claude in a normal chat, and Claude uses the tools when they help. Some things to say:
+
+- **To find papers:** "What do I have on institutional logics?", "Show me what I added to my Theory collection this year", "Which of my papers on legitimacy are tagged to-read?"
+- **To understand a paper properly:** "Read the whole of the Suddaby paper and reconstruct its argument: how it defines its concepts, what it takes for granted, and where the argument is weakest." Claude reads it in full and in order, not from the abstract.
+- **To work across papers:** "Read these three papers in full and tell me where their definitions of legitimacy conflict." Each paper costs the tokens of its full text once; reading it again later in the same chat is cheap.
+- **To use what you already marked:** "What did I highlight in P4, and what did my comments say?"
+- **To look something up:** "Where does the Kang paper report the 78 percent figure?" (this reads only the matching passage).
+- **For your writing:** "Make a .bib file of my Theory collection." It uses your own citation keys.
+
+Reading a whole paper costs roughly 8,000 to 25,000 tokens of context, depending on its length; that is the price of reading it properly. Searching and abstracts are much cheaper, which is why Claude is told to look things up that way and to read a paper whole only when understanding it is the point. You can always say "read it whole" to force it.
+
+**What a PDF reading cannot give:** equations and figures are not part of the text (Claude says so when an argument depends on one), scanned PDFs without a text layer cannot be read, and in a few two-column or heavily formatted layouts the order of a paragraph or two can be off. Tables come through as rows.
 
 ## Install
 
