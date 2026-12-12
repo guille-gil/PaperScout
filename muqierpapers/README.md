@@ -13,7 +13,7 @@ A small version of Paper Scout that does one thing: it lets Claude search and re
 | --- | --- |
 | `search` | Search your library by words, collection (with subcollections), tag, year, or whether it has a PDF. `fulltext=true` also searches the text of your PDFs using Zotero's own index. `collections=true` shows your collection tree and which library folder was found. |
 | `paper` | Abstract, details, your Zotero notes, or **your own highlights and comments** on the PDF, for up to 30 papers at once. |
-| `read` | **The whole paper, in order**, with its section headings, for close reading (`whole=true`; a long paper comes in parts that join up exactly, and the reference list is left out unless asked for). Or, to look something up cheaply: the section map, single sections, or the passages that best match a question. Tables come back as rows. |
+| `read` | **The whole paper, in order, by default**, with its section headings (a long paper comes in parts that join up exactly, and the reference list is left out unless asked for). For a quick lookup Claude uses a cheaper way in instead: the passages that best match a question, single sections, or the section map. Tables come back as rows. |
 | `bibtex` | Writes a `.bib` file from papers, a collection or a tag, using your own Better BibTeX keys where you have them. |
 
 You can simply talk to Claude: "what do I have on active learning?", "what did I highlight in the Kang paper?", "read the methods of P3", "make a .bib of my Maintenance collection".
@@ -29,7 +29,7 @@ There is nothing to learn: once it is installed, just talk to Claude in a normal
 - **To look something up:** "Where does the Kang paper report the 78 percent figure?" (this reads only the matching passage).
 - **For your writing:** "Make a .bib file of my Theory collection." It uses your own citation keys.
 
-Reading a whole paper costs roughly 8,000 to 25,000 tokens of context, depending on its length; that is the price of reading it properly. Searching and abstracts are much cheaper, which is why Claude is told to look things up that way and to read a paper whole only when understanding it is the point. You can always say "read it whole" to force it.
+Reading a whole paper costs roughly 8,000 to 25,000 tokens of context, depending on its length; that is the price of reading it properly. Searching, abstracts and looking up a passage are much cheaper, and Claude uses those when you are only looking something up. Reading a paper means reading all of it unless Claude is only looking something up.
 
 **What a PDF reading cannot give:** equations and figures are not part of the text (Claude says so when an argument depends on one), scanned PDFs without a text layer cannot be read, and in a few two-column or heavily formatted layouts the order of a paragraph or two can be off. Tables come through as rows.
 

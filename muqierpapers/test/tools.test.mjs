@@ -48,7 +48,7 @@ test("paper: abstract, meta, notes and your own highlights", async () => {
 });
 
 test("read: the section map first, then a section, then matching passages", async () => {
-  const map = await callTool("read", { id: "P1" });
+  const map = await callTool("read", { id: "P1", map: true });
   assert.match(map, /\[pdf from Zotero PDF\]/);
   assert.match(map, /§1 1 Introduction/); assert.match(map, /§3 3 Results/);
   const sec = await callTool("read", { id: "P1", sections: ["Results"] });
@@ -123,7 +123,7 @@ test("it speaks MCP over stdio the way Claude Desktop will use it", async () => 
 });
 
 test("read whole=true: the entire paper in order, headings kept, reference list left out", async () => {
-  const w = await callTool("read", { id: "P1", whole: true });
+  const w = await callTool("read", { id: "P1" });
   assert.match(w, /whole paper, 4 sections/);
   assert.match(w, /reference list left out/);
   const order = ["Maintenance teams increasingly", "We built a knowledge graph", "improved from 61 percent", "Validated knowledge should be curated"].map((x) => w.indexOf(x));
@@ -165,4 +165,15 @@ test("a genuinely long paper is split into several parts at paragraph breaks, wi
   assert.equal(joined.join("\n\n").replace(/\s+/g, " ").trim(), strip(full).replace(/\s+/g, " ").trim());
   for (let n = 11; n <= 66; n += 1) if ((n % 10) >= 1 && (n % 10) <= 6) assert.equal(full.split(`Paragraph ${n}.`).length - 1, 1, `paragraph ${n} once`);
   assert.doesNotMatch(full, /Ref one/);
+});
+
+test("reading a paper reads the whole paper by default; the cheaper ways in must be asked for", async () => {
+  const dflt = await callTool("read", { id: "P1" });
+  assert.match(dflt, /whole paper, 4 sections/);
+  assert.match(dflt, /Maintenance teams increasingly/); assert.match(dflt, /Validated knowledge should be curated/);
+  assert.doesNotMatch(await callTool("read", { id: "P1", map: true }), /Maintenance teams increasingly/, "the map is only the map");
+  assert.doesNotMatch(await callTool("read", { id: "P1", sections: ["Results"] }), /Maintenance teams increasingly/);
+  assert.ok((await callTool("read", { id: "P1", query: "rare faults" })).length < dflt.length + 200);
+  const { TOOLS } = await import("../server/index.mjs");
+  assert.match(TOOLS.find((t) => t.name === "read").description, /ENTIRE paper/);
 });
